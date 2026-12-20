@@ -281,3 +281,7 @@ tests/      offline unit tests
 | Hardik Pajiala: the live engine | Khushi Dangi: the test bench and the product |
 |---|---|
 | Two-channel Prisma v3.0 streaming client (`engine/stt_stream.py`), the call timeline, RBI rule checks (`engine/rules.py`), the LLM judge (`engine/classifier.py`), the monitor (`engine/monitor.py`), Timbre whisper nudges (`extras/nudge.py`), the hash-chained evidence log (`extras/audit_log.py`), live and mic modes | 78 labelled call scripts in nine languages (`bench/lines.py`, `bench/lines_more.py`, `bench/script_gen.py`), Timbre voicing (`bench/voice.py`), telephone and noise simulation (`bench/mixer.py`), scoring, the benchmark and the v2.5 vs v3.0 comparison (`bench/evaluate.py`, `bench/run.py`, `bench/probe.py`), the dashboard (`ui/`), the public demo and the audit report |
+
+---
+
+**Hardik Pajiala** · [LinkedIn](https://linkedin.com/in/hardik-pajiala) · [Portfolio](https://pajiala99.github.io) · [GitHub](https://github.com/pajiala99) · **Khushi Dangi** · [GitHub](https://github.com/khushidangi)
