@@ -4,7 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Maryada · recovery-call compliance</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231F3A5F'/%3E%3Ctext x='16' y='23' text-anchor='middle' font-family='Noto Sans Devanagari,sans-serif' font-size='19' font-weight='600' fill='%23fff'%3E%E0%A4%AE%3C/text%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Maryada">
+<meta property="og:title" content="Maryada: the live demo">
+<meta property="og:description" content="Play a recovery call and watch each RBI conduct rule get checked as the words are spoken, then build the evidence pack.">
+<meta property="og:url" content="https://pajiala99.github.io/maryada/app/">
+<meta property="og:image" content="https://pajiala99.github.io/maryada/images/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Maryada's live call page: each line of a recovery call as it is spoken, with the rules it breaks marked in red">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#E6EFE8">
+<link rel="icon" type="image/png" href="images/maryada-icon.png">
+<link rel="apple-touch-icon" href="images/maryada-touch.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+Devanagari:wght@400;500;600&family=Noto+Sans+Gurmukhi:wght@400;500;600&family=Noto+Sans+Tamil:wght@400;500;600&family=Noto+Sans+Telugu:wght@400;500;600&family=Noto+Sans+Kannada:wght@400;500;600&family=Noto+Sans+Bengali:wght@400;500;600&family=Noto+Sans+Gujarati:wght@400;500;600&family=Noto+Sans+Malayalam:wght@400;500;600&display=swap" rel="stylesheet">
@@ -67,11 +79,12 @@ aside.side{position:sticky;top:0;height:100vh;overflow:auto;background:var(--sag
 .emptyart img{width:100%;height:auto;border-radius:12px;border:1px solid var(--border);filter:saturate(.92) contrast(1.02)}
 .emptyart h2{font:600 24px var(--serif);margin-bottom:8px}
 .emptyart p{color:var(--ink2);margin:0 0 14px}
-@media (max-width:1100px){.shell{grid-template-columns:1fr}aside.side{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 16px}.side .brand{padding:0}.side .runbtn{width:auto;margin:0}.sidenav{flex-direction:row;flex-wrap:wrap}.sidenav .grp{display:none}.sidefoot{flex-direction:row;margin:0;padding:0;border:0}.player{left:0 !important}.emptyart{grid-template-columns:1fr}}
+@media (max-width:1100px){.shell{grid-template-columns:1fr}aside.side{position:static;height:auto;border-right:0;border-bottom:1px solid var(--sage-line);flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 16px}.side .brand{padding:0}.side .runbtn{width:auto;margin:0}.sidenav{flex-direction:row;flex-wrap:wrap}.sidenav .grp{display:none}.sidefoot{flex-direction:row;margin:0;padding:0;border:0}.player{left:0 !important}.emptyart{grid-template-columns:1fr}}
 
 /* work: today, complaints, agents, packs */
-.elink{color:var(--brand);text-decoration:none;font-weight:500}
-.elink:hover{text-decoration:underline}
+.elink{color:var(--brand);text-decoration:underline;text-decoration-color:#A9C4CA;text-decoration-thickness:1px;text-underline-offset:3px;font-weight:500}
+.elink:hover{text-decoration-color:currentColor}
+.qrow .elink{display:inline-block;padding:4px 0;margin:-4px 0}  /* a target of at least 24px */
 .chips2{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;color:var(--ink2)}
 .chips2 span b{font-weight:500;color:var(--ink3);margin-right:4px}
 .worklist{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-card);margin-bottom:28px}
@@ -388,6 +401,7 @@ table.t{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 table.t th,table.t td{padding:12px 16px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}
 table.t th{font-size:13px;font-weight:500;color:var(--ink3);background:#FBF9F6}
 table.t tr:last-child td{border-bottom:0}
+.card > table.t:first-child thead th:first-child{border-top-left-radius:9px}.card > table.t:first-child thead th:last-child{border-top-right-radius:9px}  /* inside the card's 10px corners */
 table.t td.num,table.t th.num{text-align:right;white-space:nowrap}
 table.t .sub{display:block;font-size:13px;color:var(--ink3);margin-top:2px;line-height:1.6}
 .caution{padding:0;color:var(--ink2);font-size:14px;margin:-12px 0 20px}
@@ -632,14 +646,14 @@ td.payload{background:#FBF9F6 !important;padding:0 16px 16px !important}
   </div>
   </div>
 </aside>
-<div class="main">
+<main class="main">
 
 <!-- QUEUE -->
 <section class="screen" id="s-queue" aria-labelledby="q-h">
   <div class="container">
     <div class="qhead">
       <div><h1 id="q-h" style="font-size:32px;letter-spacing:-.02em">Calls</h1><p class="muted" id="q-sub" style="margin:6px 0 0;font-size:16px">Loading calls.</p><p class="faint" id="q-sub2" style="margin:4px 0 0;font-size:14px"></p></div>
-      <div class="card trycard"><div><h3>Try a live call</h3><p>Replay a recorded call and watch each rule get checked as it plays.</p></div><a class="btn primary" href="#simulate">Start a simulation</a></div>
+      <div class="card trycard"><div><h3 aria-level="2">Try a live call</h3><p>Replay a recorded call and watch each rule get checked as it plays.</p></div><a class="btn primary" href="#simulate">Start a simulation</a></div>
     </div>
     <div class="filterbar">
       <div class="seg" id="q-filter" role="group" aria-label="Show">
@@ -650,7 +664,7 @@ td.payload{background:#FBF9F6 !important;padding:0 16px 16px !important}
       <input class="inp" id="q-search" type="search" placeholder="Search borrower, lender, situation or call ID" aria-label="Search calls">
     </div>
     <p class="qcount" id="q-count"></p>
-    <div class="card qtable" id="q-list" role="list"><div class="state"><b>Loading calls</b><p>Reading the call list.</p></div></div>
+    <div class="card qtable" id="q-list"><div class="state"><b>Loading calls</b><p>Reading the call list.</p></div></div>
   </div>
 </section>
 
@@ -824,7 +838,7 @@ td.payload{background:#FBF9F6 !important;padding:0 16px 16px !important}
 </section>
 
 <footer class="appfoot">Synthetic data. <a href="#/about">About this demo</a> · <a href="#" id="reset-demo">Reset demo</a></footer>
-</div></div>
+</main></div>
 <!-- shared player bar -->
 <div class="player" id="player" role="region" aria-label="Audio player">
   <div class="in">
@@ -1038,7 +1052,7 @@ function paintQueue() {
   $("#q-count").textContent = `Showing ${shown.length} of ${calls.length}`;
   if (!shown.length) { list.append(stateBox("empty", "No calls match", "Clear the search or pick another filter.")); return; }
   shown.forEach(({ c, v }) => {
-    const a = el("a", "qrow"); a.href = `#/calls/${c.call_id}`; a.setAttribute("role", "listitem");
+    const a = el("a", "qrow"); a.href = `#/calls/${c.call_id}`;
     const st = !v ? status("neutral", "Not run") : v.found.length ? status("bad", "Rule broken") : status("ok", "Clear");
     const what = !v ? "No saved run" : v.found.length ? v.found.map(t => SHORT[t]).join(", ") : situation(c);
     const ag = el("div", "cell c-agent"), al = el("span", "elink", c.agent_name); al.setAttribute("role", "link"); al.tabIndex = 0;
@@ -1072,7 +1086,7 @@ function curated() {
 }
 function scenarioCard(c, title) {
   const b = el("button", "sc"); b.setAttribute("aria-pressed", S.sel.call?.call_id === c.call_id);
-  const h = el("h3"); h.append(el("span", null, title || situation(c)), el("span", "mono", c.call_id)); b.append(h);
+  const h = el("h3"); h.ariaLevel = "2"; h.append(el("span", null, title || situation(c)), el("span", "mono", c.call_id)); b.append(h);
   b.append(el("p", null, `${c.agent_name} from ${c.lender} calls ${c.borrower_name} at ${hhmm(c)} IST, in ${langName(c.language)}.`));
   const chips = el("div", "chips");
   if (c.planted.length) c.planted.forEach(t => chips.append(el("span", "chip", "Planted: " + SHORT[t]))); else chips.append(el("span", "chip", "Nothing planted"));
@@ -1351,7 +1365,6 @@ function lineEl(e, animate) {
   if (e.latency_ms) meta.append(el("span", null, `heard in ${e.latency_ms} ms`));
   d.append(meta, el("span", "ltext", e.text));
   d.onclick = () => seek(e.start_ms);
-  d.setAttribute("aria-label", `${isA ? "Agent" : "Borrower"} at ${fmt(e.start_ms)}: ${e.text}`);
   return d;
 }
 function flagLine(d, a) { if (!d || d.querySelector(".flagtag")) return; d.classList.add("broken"); d.append(el("span", "flagtag", "Rule broken: " + SHORT[a.type])); }
@@ -1706,7 +1719,7 @@ function paintReview() {
 function findingEl(a) {
   const key = decisionsKey(S.call.call_id, a), dec = S.decisions[key] || {}, drop = dueDropped(a);
   const f = el("div", "finding" + (drop ? " review" : "") + (dec.state === "dismissed" ? " dismissed" : ""));
-  const h = el("h3"); h.append(el("span", null, SHORT[a.type]));
+  const h = el("h3"); h.ariaLevel = "2"; h.append(el("span", null, SHORT[a.type]));
   if (drop) h.append(status("warn", "Needs human review"));
   if (dec.state) h.append(status(dec.state === "confirmed" ? "bad" : "neutral", dec.state === "confirmed" ? "Confirmed" : "Dismissed"));
   h.append(el("span", "mono", fmt(a.ms)));
@@ -1781,7 +1794,7 @@ button{font:600 10pt Inter,sans-serif;border:1px solid #000;background:#fff;bord
 <div class="verdict">${types.length ? `${types.length} rule${types.length === 1 ? "" : "s"} broken` : summary.t ? "No rule broken" : "Call not finished: no verdict"}</div>
 <h2>Breaches</h2><table><tr><th>At</th><th>Rule</th><th>RBI clause</th><th>Exact words or reason</th><th>Found by</th></tr>${rows}</table>
 ${nudges.length ? `<h2>Corrections whispered to the agent</h2><table>${nudges.map(n => `<tr><td class="m">${fmt(n.clock_ms)}</td><td>${esc(n.text)}</td></tr>`).join("")}</table>` : ""}
-<h2>Transcript</h2><table><tr><th>At</th><th>Speaker</th><th>What Prisma heard</th><th></th></tr>${segs.map(s => { const why = flagged.get(s.channel + s.index); return `<tr${why ? ` class="flag"` : ""}><td class="m">${fmt(s.start_ms)}</td><td class="who">${esc(name(s.channel))}</td><td>${esc(s.text)}</td><td class="why">${why ? "Rule broken: " + esc(why) : ""}</td></tr>`; }).join("")}</table>
+<h2>Transcript</h2><table><tr><th>At</th><th>Speaker</th><th>What Prisma heard</th><th aria-label="Rule broken"></th></tr>${segs.map(s => { const why = flagged.get(s.channel + s.index); return `<tr${why ? ` class="flag"` : ""}><td class="m">${fmt(s.start_ms)}</td><td class="who">${esc(name(s.channel))}</td><td>${esc(s.text)}</td><td class="why">${why ? "Rule broken: " + esc(why) : ""}</td></tr>`; }).join("")}</table>
 <h2>Evidence log</h2><div>${audit?.ok ? `Verified: ${esc(audit.records)} records, each chained to the one before by SHA-256; none altered.${(audit.message || "").includes("head ") ? " Head hash " + esc(audit.message.split("head ").pop()) + "." : ""}` : audit?.ok === false ? `Does not verify: ${esc(audit.message || "")}` : "No evidence log was checked for this session."}</div>
 <p class="foot">${mic ? "A session spoken into the dashboard microphone." : "A synthetic call from the Maryada test bench; names, lenders and amounts are invented."} Clause references follow published summaries of the RBI directions of 6 August 2026 on recovery of loan dues, in force from 1 January 2027. This report is an automated check, not legal advice.</p>
 </body></html>`;
@@ -2167,7 +2180,7 @@ async function paintDevelopers(anchor) {
   [["curl", "curl"], ["python", "Python"], ["verify", "Verify a webhook"], ["dialer", "Mock dialer"]].forEach(([k, t]) => { const b = el("button", null, t); b.dataset.k = k; b.onclick = () => paintCode(k); tabs.append(b); });
   qs.append(tabs, area); paintCode("curl"); q.append(qs);
   const tc = el("div", "card"), th = el("div", "card-h"); th.append(el("h3", null, "Send a test call"), el("span", "aside", "Runs the same pipeline as POST /v1/calls"));
-  const tf = el("div", "formrow"), tcall = el("select", "sel"); S.data.calls.filter(c => c.planted.length && hasRun(c, "snr10", "llm")).forEach(c => tcall.append(new Option(`${c.call_id} · ${situation(c)}`, c.call_id))); tcall.value = "C30";
+  const tf = el("div", "formrow"), tcall = el("select", "sel"); tcall.ariaLabel = "Call to send"; S.data.calls.filter(c => c.planted.length && hasRun(c, "snr10", "llm")).forEach(c => tcall.append(new Option(`${c.call_id} · ${situation(c)}`, c.call_id))); tcall.value = "C30";
   const tb = el("button", "btn primary", "Send"); tb.disabled = STATIC; tcall.disabled = STATIC;
   const tmsg = el("span", "faint");
   tb.onclick = async () => { tb.disabled = true; tmsg.textContent = "Sending."; try { const r = await post("/api/platform/test_call", { call_id: tcall.value, line: "snr10", judge: "llm" }); tmsg.textContent = `Accepted as ${r.id}. Watch the events arrive below.`; startPoll(); } catch (e) { tmsg.textContent = e.message; } tb.disabled = false; };
@@ -2177,7 +2190,7 @@ async function paintDevelopers(anchor) {
   const k = sec("keys", "API keys", "Test-mode keys. A key is shown once when it is created; Maryada stores only its SHA-256 hash, so a lost key cannot be recovered, only revoked.");
   const kc = el("div", "card");
   if (PL.secret?.kind === "key") { const cl = el("div", "callout"); cl.style.margin = "16px 20px"; cl.append(el("b", null, "Copy this key now. It will not be shown again."), Object.assign(el("div", "secret"), {})); cl.lastChild.append(el("code", null, PL.secret.value), copyBtn(PL.secret.value)); kc.append(cl); }
-  let kh = `<table class="t"><thead><tr><th>Name</th><th>Key</th><th>Mode</th><th>Created</th><th>Last used</th><th>Status</th><th></th></tr></thead><tbody>`;
+  let kh = `<table class="t"><thead><tr><th>Name</th><th>Key</th><th>Mode</th><th>Created</th><th>Last used</th><th>Status</th><th aria-label="Action"></th></tr></thead><tbody>`;
   P.keys.slice().reverse().forEach(x => { kh += `<tr><td>${esc(x.name)}</td><td class="mono">${esc(x.prefix)}...</td><td>Test</td><td class="mono" style="font-size:13px">${esc(when(x.created))}</td><td class="mono" style="font-size:13px">${esc(when(x.last_used)) || "Never"}</td><td>${x.revoked ? `<span class="status neutral">Revoked</span>` : `<span class="status ok">Active</span>`}</td><td>${x.revoked || STATIC ? "" : `<button class="btn small" data-revoke="${esc(x.id)}">Revoke</button>`}</td></tr>`; });
   const kt = el("div"); kt.innerHTML = kh + "</tbody></table>"; if (!P.keys.length) kt.append(stateBox("empty", "No keys yet", "Create one to call the API."));
   kc.append(kt);
@@ -2191,7 +2204,7 @@ async function paintDevelopers(anchor) {
   const w = sec("webhooks", "Webhooks", "Maryada posts each event to every subscribed URL, signed with the endpoint's secret. A failed delivery is retried twice, after 2 and 6 seconds. The demo receiver runs inside this server and checks every signature the way a lender's server would.");
   const wc = el("div", "card");
   if (PL.secret?.kind === "endpoint") { const cl = el("div", "callout"); cl.style.margin = "16px 20px"; cl.append(el("b", null, "Signing secret for the new endpoint. Copy it now; it will not be shown again."), Object.assign(el("div", "secret"), {})); cl.lastChild.append(el("code", null, PL.secret.value), copyBtn(PL.secret.value)); wc.append(cl); }
-  let wh = `<table class="t"><thead><tr><th>URL</th><th>Events</th><th>Secret</th><th>Created</th><th></th></tr></thead><tbody>`;
+  let wh = `<table class="t"><thead><tr><th>URL</th><th>Events</th><th>Secret</th><th>Created</th><th aria-label="Action"></th></tr></thead><tbody>`;
   P.endpoints.forEach(x => { wh += `<tr><td class="mono" style="font-size:13px;overflow-wrap:anywhere">${esc(x.url)}<span class="sub" style="font-family:var(--sans)">${esc(x.description || "")}</span></td><td>${esc(x.events.join(", "))}</td><td class="mono">${esc(x.secret_prefix)}...</td><td class="mono" style="font-size:13px">${esc(when(x.created))}</td><td>${STATIC ? "" : `<button class="btn small" data-rm="${esc(x.id)}">Remove</button>`}</td></tr>`; });
   const wt = el("div"); wt.innerHTML = wh + "</tbody></table>"; if (!P.endpoints.length) wt.append(stateBox("empty", "No endpoints yet", "Add the demo receiver to watch signed webhooks arrive."));
   wc.append(wt);
@@ -2213,7 +2226,7 @@ async function paintDevelopers(anchor) {
   const ec = el("div", "card");
   if (!P.events.length) ec.append(stateBox("empty", "No events yet", "Send a test call above, or run the mock dialer."));
   else {
-    const tb2 = el("table", "t"); tb2.innerHTML = `<thead><tr><th>Type</th><th>Event</th><th>Created</th><th>Delivery</th><th></th></tr></thead>`;
+    const tb2 = el("table", "t"); tb2.innerHTML = `<thead><tr><th>Type</th><th>Event</th><th>Created</th><th>Delivery</th><th aria-label="Action"></th></tr></thead>`;
     const body = el("tbody");
     P.events.forEach(x => {
       const tr = el("tr", "click" + (PL.open.has(x.id) ? " open" : "")); tr.tabIndex = 0;
