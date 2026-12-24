@@ -1201,7 +1201,7 @@ function leaveLive() { stop(); stopLive(); stopMic(true); stopTour(); }
 async function loadLive(c, variant, judge, mode, autoplay) {
   const gen = ++S.gen;
   stop(); stopLive(); stopMic(true);
-  Object.assign(S, { screenOf: "live", call: c, variant, judge, mode, events: [], ptr: 0, lastClock: -1, loaded: false, ended: false, alerts: [], nudges: [], audit: null, latency: [], records: 0, pend: {} });
+  Object.assign(S, { screenOf: "live", call: c, variant, judge, mode, events: [], ptr: 0, lastClock: -1, loaded: false, ended: false, alerts: [], nudges: [], audit: null, latency: [], records: 0, pend: {}, micClock: 0 });
   if (!c.variants.includes(variant)) S.variant = c.variants[0] || "clean";
   $("#lv-id").textContent = c.call_id; $("#lv-borrower").textContent = c.borrower_name;
   $("#lv-meta").textContent = `${c.lender} · agent ${c.agent_name} · ${langName(c.language)} · called at ${hhmm(c)} IST · line ${LABEL[S.variant]}`;
@@ -1504,7 +1504,12 @@ const TL = { left: 72, right: 6, agent: 6, borrower: 22, key: 38, h: 10 };
 function tlWidth() { return $("#tlsvg").clientWidth || 600; }
 function xOf(ms) { return TL.left + (tlWidth() - TL.left - TL.right) * Math.max(0, Math.min(1, ms / duration())); }
 function msOf(x) { return (x - TL.left) / (tlWidth() - TL.left - TL.right) * duration(); }
+function paintClock() {  // a call that was just opened shows its own length, not the last call's time
+  if (!S.call || S.ws) return;
+  $("#pl-clock").textContent = S.mode === "mic" ? fmt(S.micClock || 0) : `${fmt(audio.currentTime * 1000)} / ${fmt(duration())}`;
+}
 function drawTimeline() {
+  paintClock();
   const svg = $("#tlsvg"); if (!S.call || !svg.clientWidth) return;
   svg.replaceChildren();
   const W = tlWidth(), review = S.screen === "review";

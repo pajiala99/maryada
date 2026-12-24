@@ -91,7 +91,7 @@ Maryada is also a service a dialer can call (`maryada/gateway.py`). Everything r
 - **Per-lender policy**: a lender can narrow the calling window or shorten the recording-notice grace period, never beyond 08:00-19:00; every change is versioned and recorded in the evidence log.
 - **Masking before the LLM**: names, account and borrower IDs, phone numbers and long numbers are masked before any line reaches the LLM endpoint; rupee amounts are kept. The published benchmark was judged before masking was added and is left as it was.
 
-![The Developers page: the event log after the mock dialer submitted C30. Each alert.created and call.completed event shows Delivered 200; one is expanded to show its delivery attempt to the demo receiver and its JSON payload with the RBI clause and the exact words.](docs/img/developers.png)
+![The Connect page: the event log after the mock dialer submitted C30. Each alert.created and call.completed event shows Delivered 200; one is expanded to show its delivery attempt to the demo receiver and its JSON payload with the RBI clause and the exact words.](docs/img/developers.png)
 
 ```bash
 export MARYADA_API_KEY=mk_test_...            # Connect page -> Create key
@@ -159,9 +159,9 @@ The contest allows synthetic data only, which turns out to be an advantage: when
 | 0 dB | Keywords | 4/4 | 5/6 +9 | 5/6 | 3/5 +4 | 4/5 +1 | 1/5 |
 <!-- /RESULTS -->
 
-![The Results page: the four calls behind every mistake on clean to 10 dB lines (C10, C18, C19, C23), each with one sentence and a link to the call, above recall and precision of the LLM judge at each noise level.](docs/img/benchmark.png)
+![How well it works: the four calls behind every mistake on clean to 10 dB lines (C10, C18, C19, C23), each with one sentence and a link to the call, above recall and precision of the LLM judge at each noise level.](docs/img/benchmark.png)
 
-![Results grid: one row per call, one column per noise level. Almost every square is green down to 5 dB; the same three calls (C10, C18, C19) show a false alarm at every level, and C23 is missed only on the clean line.](docs/img/results-grid.png)
+![Every call at every noise level: one row per call, one column per noise level. Almost every square is green down to 5 dB; the same three calls (C10, C18, C19) show a false alarm at every level, and C23 is missed only on the clean line.](docs/img/results-grid.png)
 
 **Reading the numbers**
 
