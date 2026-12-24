@@ -251,7 +251,7 @@ cp .env.example .env            # add GNANI_API_KEY and an LLM endpoint
 .venv/bin/python -m maryada.engine.monitor C30 --variant snr10    # one call in the terminal
 .venv/bin/uvicorn maryada.ui.server:app --port 8770               # the site
 .venv/bin/python -m pytest tests -q                               # offline tests
-.venv/bin/python -m maryada.ui.export_static                      # rebuild the static demo in site/
+.venv/bin/python -m maryada.ui.export_static                      # rebuild the static demo in site/ (--pages: only its two pages)
 ```
 
 `MARYADA_MOCK=1` runs the whole pipeline with no API calls, for development. Mock output is labelled as such and is never a result.

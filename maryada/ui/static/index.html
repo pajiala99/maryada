@@ -45,6 +45,7 @@ aside.side{position:sticky;top:0;height:100vh;overflow:auto;background:var(--sag
 .side .wordmark img{display:block;width:142px;height:auto}
 .demo{font-size:13px;color:var(--ink2);border:1px solid var(--border-strong);border-radius:5px;padding:0 6px;line-height:20px}
 .side .runbtn{width:100%;justify-content:flex-start;margin-bottom:18px}
+.sidescroll{display:contents}
 .sidenav{display:flex;flex-direction:column;gap:1px}
 .sidenav .grp{font-size:13px;font-weight:500;color:var(--ink2);letter-spacing:.04em;text-transform:uppercase;padding:14px 10px 6px}
 .sidenav a,.sidefoot a{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:7px;color:var(--ink2);text-decoration:none;font-weight:500}
@@ -470,19 +471,112 @@ td.payload{background:#FBF9F6 !important;padding:0 16px 16px !important}
 @media (max-width:980px){
   nav.tabs a{padding:0 8px}
   header.top .right .modetag{display:none}
-  .qhead,.simgrid,.livegrid,.evgrid,.devgrid,.casegrid{grid-template-columns:1fr}
+  .qhead,.simgrid,.livegrid,.evgrid,.devgrid,.casegrid{grid-template-columns:minmax(0,1fr)}
   .devnav{position:static;flex-direction:row;flex-wrap:wrap}
   .qrow{grid-template-columns:110px minmax(100px,1fr) 56px minmax(140px,2fr)}
   .qrow .c-lender,.qrow .c-time{display:none}
-  .rvgrid{grid-template-columns:1fr}
-  .rvrow .side:empty{display:none}
+  .rvgrid{grid-template-columns:auto minmax(0,1fr)} /* the two headings share a line; everything else is full width */
+  .rvgrid > :not(.colh){grid-column:1/-1}
+  #rv-lines > .side:empty{display:none}
   .tscroll{max-height:none}
   .player .in{flex-wrap:wrap}
   .tl{order:5;flex-basis:100%}
   body.has-player{padding-bottom:150px}
   .line{width:90%}
 }
-@media (max-width:760px){nav.tabs{overflow-x:auto}header.top .right .btn{display:none}.wordmark .lat{display:none}}
+@media (max-width:1100px){
+  .shell{grid-template-rows:auto 1fr}
+  .sidenav a,.sidefoot a{white-space:nowrap}
+}
+@media (max-width:980px){
+  .cgrid{grid-template-columns:minmax(0,1fr)}
+  .card:has(> table.t){overflow-x:auto}
+}
+/* phones: one column, a menu that scrolls sideways, wide tables as lists (labelCells names each cell) */
+@media (max-width:760px){
+  .container{padding:24px 16px 48px}
+  .appfoot{padding:20px 16px 28px}
+  aside.side{padding:12px 16px 0;gap:8px}
+  .side .brand{gap:8px}
+  .side .wordmark img{width:108px}
+  .side .demo{font-size:12px}
+  .side .runbtn{margin-left:auto;padding:0 12px;font-size:14px}
+  .side .runbtn .ico{display:none}
+  .sidescroll{display:flex;flex:1 1 100%;min-width:0;margin:0 -16px;padding:4px 32px 10px 12px;overflow-x:auto;scrollbar-width:none;-webkit-mask:linear-gradient(90deg,#000 calc(100% - 36px),transparent);mask:linear-gradient(90deg,#000 calc(100% - 36px),transparent)}
+  .sidescroll::-webkit-scrollbar,.seg::-webkit-scrollbar{display:none}
+  .sidenav,.sidefoot{flex-wrap:nowrap}
+  .pagehead{flex-wrap:wrap;gap:14px;align-items:flex-start;margin-bottom:24px}
+  .pagehead > :first-child{flex:1 1 100%}
+  .pagehead > :not(:first-child){margin-left:0 !important;flex-wrap:wrap}
+  .pagehead .btn{padding:0 12px;font-size:14px}
+  #s-today .pagehead .btn{display:none}
+  .guide{grid-template-columns:minmax(0,1fr);gap:16px;padding:18px}
+  .trycard{flex-wrap:wrap}
+  .card-h{flex-wrap:wrap;gap:6px 12px;padding:14px 16px}
+  .card-h h2{flex:1 1 auto}
+  .card-h .aside,.card-h .seg{margin-left:0 !important}
+  .card-b,.worklist .wh,.wrow,.mcall{padding-left:16px;padding-right:16px}
+  .seg{max-width:100%;overflow-x:auto;scrollbar-width:none}
+  .sel{max-width:100%}
+  label.check{white-space:normal}
+  #ev-log .btn{height:auto;min-height:38px;padding:8px 16px;white-space:normal;line-height:1.35;text-align:left}
+  input.inp{min-width:0;width:100%}
+  .stepper{flex-wrap:wrap}
+  .stepper div{flex:1 1 33.33%;padding:9px 8px;line-height:1.35}
+  .stepper div:nth-child(3n){border-right:0}
+  .stepper div:nth-child(-n+3){border-bottom:1px solid var(--border)}
+  .bar{grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;margin:12px 0}
+  .bar .track{grid-area:2/1/3/3}
+  .fblock h3 .mono{margin-left:0}
+  .qrow{grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;min-height:0;padding:12px 16px}
+  .qrow.head{display:none}
+  .qrow > .cell:first-child{grid-area:1/3}
+  .qrow .bname{grid-area:1/1}
+  .qrow > .mono:not(.c-time){grid-area:1/2;font-size:13px;color:var(--ink3)}
+  .qrow .sum{grid-area:2/1/3/4;white-space:normal}
+  table.t:not(.matrix),table.t:not(.matrix) :is(tbody,tr){display:block}
+  table.t:not(.matrix) thead{display:none}
+  table.t:not(.matrix) tr{padding:12px 16px;border-bottom:1px solid var(--border)}
+  table.t:not(.matrix) tr:last-child{border-bottom:0}
+  table.t:not(.matrix) td{display:flow-root;padding:3px 0 3px 116px;border:0;text-align:left;white-space:normal}
+  table.t:not(.matrix) td::before{content:attr(data-th);float:left;width:104px;margin-left:-116px;font:400 13px/1.7 var(--sans);color:var(--ink3)}
+  table.t:not(.matrix) td:first-child,table.t:not(.matrix) td[data-th=""]{padding-left:0}
+  table.t:not(.matrix) td:first-child{padding-bottom:6px}
+  table.t:not(.matrix) td:first-child::before,table.t:not(.matrix) td[data-th=""]::before{content:none}
+  table.t:not(.matrix) td.num{display:inline-block;padding:3px 18px 3px 0}
+  table.t:not(.matrix) td.num::before{float:none;width:auto;margin:0 6px 0 0}
+  table.t.matrix{font-size:13px}
+  table.t.matrix th,table.t.matrix td{padding:10px 5px}
+  table.t.matrix :is(th,td):first-child{padding-left:16px}
+  table.t.matrix :is(th,td):last-child{padding-right:16px}
+  table.t.matrix :is(th,td).num{white-space:normal}
+  .grid{grid-template-columns:minmax(90px,1fr) repeat(5,minmax(28px,36px)) !important;padding:12px 14px}
+  .grid .gh{font-size:12px}
+  .grid .gl{white-space:normal;font-size:13px;line-height:1.35;padding-right:4px}
+  .livebar{flex-wrap:wrap;gap:10px 16px;padding:14px 16px;margin-bottom:16px}
+  .livebar .who{flex:1 1 100%}
+  .livebar .clock{margin-left:0;font-size:24px}
+  .livebar .btn{margin-left:auto}
+  .livebar .stackline{display:none}
+  .tcard{min-height:0}
+  .tscroll{min-height:180px;max-height:46vh;max-height:calc(100svh - 394px);padding:4px 14px 16px}
+  .line{width:92%}
+  .player .in{padding:10px 16px;gap:8px}
+  .player .play{width:68px;padding:0;font-size:14px}
+  .player .seg button{padding:0 8px;font-size:14px}
+  #pl-help{display:none}
+  .tour.on{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:12px 14px}
+  .tour .acts{grid-area:1/2;margin-left:0}
+  .tour > div:not(.acts){grid-column:1/-1}
+  .coach{left:12px;right:12px;bottom:12px;width:auto;padding:16px}
+  .has-player .coach{bottom:176px}
+  body.has-player{padding-bottom:172px}
+  .scrim{padding:12px}
+  .sheet{padding:22px 18px;max-height:calc(100vh - 24px)}
+  .emptyart{padding:20px}
+  iframe.report,iframe.packdoc{height:75vh}
+}
+@media (pointer:coarse){input:not([type=checkbox],[type=radio],[type=range]),select,textarea{font-size:16px !important}} /* an iPhone zooms in on smaller text boxes */
 @media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important;scroll-behavior:auto !important}}
 </style>
 </head>
@@ -517,6 +611,7 @@ td.payload{background:#FBF9F6 !important;padding:0 16px 16px !important}
 <aside class="side" id="side" aria-label="Maryada">
   <div class="brand"><a class="wordmark" href="#/today" aria-label="Maryada, home"><img src="images/maryada-logo.png" alt="Maryada"></a><span class="demo">Demo</span></div>
   <a class="btn primary runbtn" href="#/simulate"><svg class="ico" aria-hidden="true"><use href="#i-play"/></svg>Run a simulated call</a>
+  <div class="sidescroll">
   <nav class="sidenav" aria-label="Product">
     <div class="grp">Work</div>
     <a href="#/today" data-tab="today"><svg class="ico" aria-hidden="true"><use href="#i-today"/></svg>Today</a>
@@ -534,6 +629,7 @@ td.payload{background:#FBF9F6 !important;padding:0 16px 16px !important}
     <a href="#/results" data-tab="results"><svg class="ico" aria-hidden="true"><use href="#i-chart"/></svg>How well it works</a>
     <a href="#/about" data-tab="about"><svg class="ico" aria-hidden="true"><use href="#i-info"/></svg>About this demo</a>
     <a href="../"><svg class="ico" aria-hidden="true"><use href="#i-back"/></svg>Overview</a>
+  </div>
   </div>
 </aside>
 <div class="main">
@@ -867,6 +963,8 @@ function show(screen, arg) {
   clearInterval(PL.poll);
   const tab = { live: "simulate", review: "calls", queue: "calls", case: "complaints", cases: "complaints", developers: "connect", evidence: "packs", packs: "packs" }[screen] || screen;
   $$(".sidenav a, .sidefoot a").forEach(a => { if (a.dataset.tab === tab) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+  const strip = $(".sidescroll"), here = $("[aria-current=page]", strip);
+  if (here && strip.scrollWidth > strip.clientWidth) strip.scrollLeft = here.offsetLeft - (strip.clientWidth - here.offsetWidth) / 2;
   const playerOn = screen === "live" || screen === "review";
   $("#player").classList.toggle("on", playerOn); document.body.classList.toggle("has-player", playerOn);
   if (!playerOn) { pause(); }
@@ -891,6 +989,17 @@ function show(screen, arg) {
   document.title = { queue: "Calls", simulate: "Run a simulated call", live: "Call in progress", review: "Call review", evidence: "Evidence packs", rules: "Rules", results: "How well it works", cases: "Cases", case: "Case", developers: "Connect", settings: "Settings", today: "Today", complaints: "Complaints", agents: "Agents", packs: "Evidence packs", about: "About this demo" }[screen] + " · Maryada";
 }
 addEventListener("hashchange", route);
+/* phones show wide tables as lists, so each cell carries its column's name; tables of numbers stay tables */
+function labelCells() {
+  $$("table.t").forEach(t => {
+    if (t.labelled === t.rows.length) return;
+    t.labelled = t.rows.length;
+    const heads = $$("thead th", t);
+    t.classList.toggle("matrix", heads.length > 2 && heads.slice(1).every(h => h.classList.contains("num")));
+    $$("tbody tr", t).forEach(r => [...r.cells].forEach((c, i) => { c.dataset.th = heads[i]?.textContent || ""; }));
+  });
+}
+new MutationObserver(labelCells).observe($(".main"), { childList: true, subtree: true });
 document.addEventListener("click", async e => {
   if (e.target.id !== "reset-demo") return;
   e.preventDefault();
@@ -1116,7 +1225,7 @@ async function loadLive(c, variant, judge, mode, autoplay) {
   $("#lv-transcript").replaceChildren();
   S.loaded = true;
   stackLine(S.events.find(e => e.t === "call_start"));
-  drawTimeline();
+  drawTimeline(); phoneFocus();
   if (autoplay) { await whenReady(); if (gen === S.gen) play(); }
   else $("#lv-transcript").append(stateBox("empty", "Ready", `Press Play to hear ${c.agent_name} call ${c.borrower_name}.`));
   updateTransport();
@@ -1276,7 +1385,12 @@ function play() {
   ensureGraph();
   if (S.screen === "live") { $$("#lv-transcript > .state").forEach(n => n.remove()); setRec("live", "Recording"); }
   if (audio.ended) seek(0);
-  audio.play().catch(() => {}); tick(); updateTransport();
+  audio.play().catch(e => {  // a phone may refuse to start sound by itself: say what to press
+    if (e.name !== "NotAllowedError") return;
+    if (S.screen === "live") { setRec("idle", "Ready"); $("#lv-transcript").prepend(stateBox("empty", "Ready", `Press Play to hear ${S.call.agent_name} call ${S.call.borrower_name}.`)); }
+    updateTransport();
+  });
+  tick(); updateTransport();
 }
 function pause() { audio.pause(); updateTransport(); if (S.screen === "live" && S.mode === "replay" && !S.ended && S.loaded) setRec("idle", "Paused"); }
 function stop() { cancelAnimationFrame(S.raf); audio.pause(); }
@@ -1650,6 +1764,7 @@ tr.flag td{font-weight:600}tr.flag td.why{white-space:nowrap}
 .foot{margin-top:10px;font-size:8pt;color:#333}
 button{font:600 10pt Inter,sans-serif;border:1px solid #000;background:#fff;border-radius:6px;padding:6px 12px;cursor:pointer}
 @media screen{body{font-size:15px;max-width:none}.grid,table{font-size:14px}.grid small,th,.sub,.foot,.m{font-size:13px}h1{font-size:22px}h2{font-size:16px}.verdict{font-size:17px}}
+@media screen and (max-width:600px){.top{flex-wrap:wrap}.grid{grid-template-columns:1fr 1fr}.m,tr.flag td.why{white-space:normal}table,tbody,tr,td{display:block}tr{padding:7px 0;border-bottom:1px solid #bbb}tr:has(th){display:none}td{border:0;padding:1px 0}td:first-child{display:inline-block;margin-right:8px}td:first-child + td{display:inline}}
 @media print{button{display:none}body{margin:0;max-width:none;padding:0;font-size:8.8pt;line-height:1.38}h1{font-size:14pt}h2{font-size:9.5pt;margin:8px 0 3px}.grid{font-size:8.5pt;margin-top:5px}.grid small{font-size:7pt}.verdict{font-size:10.5pt;margin-top:6px;padding:3px 8px}table{font-size:8.4pt}th{font-size:7pt}th,td{padding:1.5px 4px}.m{font-size:7.6pt}td.who{white-space:nowrap}.foot{font-size:7pt;margin-top:6px}.sub{font-size:8pt}}
 </style></head><body>
 <div class="top"><div><h1>Call audit report</h1><div class="sub">Maryada · RBI recovery-conduct check · generated ${esc(new Date().toLocaleString("en-IN"))}</div></div><button onclick="print()">Print or save as PDF</button></div>
@@ -1845,7 +1960,7 @@ function paintResults() {
   const t = el("div", "section"); t.append(el("h2", null, "Caught per rule"), el("p", "lede", `${JUDGE[RE.judge]}, ${R.calls} benchmark calls. Each cell is breaches caught out of planted, then false alarms.`));
   const tc = el("div", "card");
   let h = `<table class="t"><thead><tr><th>Rule</th>${VARS.map(v => `<th class="num">${LABEL[v]}</th>`).join("")}</tr></thead><tbody>`;
-  RULES.forEach(type => { h += `<tr><td>${esc(SHORT[type])}</td>` + VARS.map(v => { const r = runs.find(x => x.judge === RE.judge && x.variant === v); const p = r?.per_type?.[type]; return `<td class="num">${p ? `${p.tp}/${p.tp + p.fn}${p.fp ? `, ${p.fp} false` : ""}` : "not run"}</td>`; }).join("") + `</tr>`; });
+  RULES.forEach(type => { h += `<tr><td>${esc(SHORT[type])}</td>` + VARS.map(v => { const r = runs.find(x => x.judge === RE.judge && x.variant === v); const p = r?.per_type?.[type]; return `<td class="num">${p ? `${p.tp}/${p.tp + p.fn}${p.fp ? `, ${p.fp}&nbsp;false` : ""}` : "not run"}</td>`; }).join("") + `</tr>`; });
   tc.innerHTML = h + "</tbody></table>"; t.append(tc); body.append(t);
 
   /* where it got it wrong */
@@ -1900,7 +2015,7 @@ function paintResults() {
   body.append(Object.assign(el("p", "faint"), { textContent: `Generated ${String(R.generated).slice(0, 16).replace("T", " ")} from results.json.`, style: "font-size:13px;margin-top:24px" }));
 }
 function lineChart(series) {
-  const W = 1100, H = 280, P = { l: 56, r: 28, t: 18, b: 36 };
+  const small = innerWidth <= 760, W = small ? 350 : 1100, H = small ? 220 : 280, P = { l: small ? 46 : 56, r: small ? 20 : 28, t: 18, b: 36 };
   const x = i => P.l + i * (W - P.l - P.r) / (VARS.length - 1), y = v => H - P.b - v * (H - P.t - P.b);
   const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Recall and precision of the LLM judge at each noise level" });
   for (let g = 0; g <= 4; g++) { const v = g / 4; svg.append(svgEl("line", { x1: P.l, x2: W - P.r, y1: y(v), y2: y(v), stroke: "#E4E7EC" })); const t = svgEl("text", { x: P.l - 8, y: y(v) + 4, "text-anchor": "end" }); t.textContent = Math.round(v * 100) + "%"; svg.append(t); }
@@ -2536,8 +2651,8 @@ ${c.whispers.length ? `<h3>Corrections whispered to the agent</h3><table>${c.whi
 h1{font:600 28px Newsreader,Georgia,serif;margin:0}h2{font:600 19px Newsreader,Georgia,serif;margin:24px 0 6px;border-bottom:1px solid #000;padding-bottom:3px}h3{font-size:14px;margin:14px 0 4px}
 .m{font:12.5px "IBM Plex Mono",monospace;color:#333}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px 18px}.grid small{display:block;font-size:12px;color:#444}
 .cover{border:1px solid #000;padding:14px 16px;margin:14px 0}.f{border-left:3px solid #000;padding:4px 0 4px 10px;margin:8px 0}table{width:100%;border-collapse:collapse;margin-top:4px}td{padding:3px 6px;border-bottom:1px solid #ccc;vertical-align:top}tr.hit td{font-weight:600}
-button{font:600 14px Inter,sans-serif;border:1px solid #000;background:#fff;border-radius:6px;padding:6px 12px;cursor:pointer}@media print{button{display:none}body{margin:0;max-width:none;padding:0;font-size:10pt}}</style></head><body>
-<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px"><div><h1>Evidence pack ${esc(p.id)}</h1><div class="m">Maryada · built ${esc(String(p.generated).slice(0, 16).replace("T", " "))} by ${esc(p.built_by || "")}</div></div><button onclick="print()">Print or save as PDF</button></div>
+button{font:600 14px Inter,sans-serif;border:1px solid #000;background:#fff;border-radius:6px;padding:6px 12px;cursor:pointer}@media screen and (max-width:600px){body{margin:18px auto;padding:0 16px}h1{font-size:24px}.top{flex-wrap:wrap}.grid{grid-template-columns:1fr 1fr}}@media print{button{display:none}body{margin:0;max-width:none;padding:0;font-size:10pt}}</style></head><body>
+<div class="top" style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px"><div><h1>Evidence pack ${esc(p.id)}</h1><div class="m">Maryada · built ${esc(String(p.generated).slice(0, 16).replace("T", " "))} by ${esc(p.built_by || "")}</div></div><button onclick="print()">Print or save as PDF</button></div>
 <div class="cover"><div class="grid"><div><small>Complaint</small>${esc(p.complaint)}, received ${esc(p.received)}</div><div><small>Borrower</small>${esc(p.borrower)} · ${esc(p.account)}</div><div><small>Lender</small>${esc(p.lender)}</div>
 <div><small>Agent</small>${esc(p.agent || "")}</div><div><small>Period</small>${esc(p.period?.[0] || "")} to ${esc(p.period?.[1] || "")}</div><div><small>Calls</small>${p.calls.map(c => esc(c.call_id)).join(", ")}</div></div>
 <p style="margin:10px 0 0"><b>Allegation.</b> ${esc(p.allegation)}</p></div>
@@ -2628,6 +2743,12 @@ function paintTour() {
   const [title, text] = TOUR[T.step];
   $("#tour-step").textContent = `Step ${T.step + 1} of ${TOUR.length}`; $("#tour-title").textContent = title; $("#tour-text").textContent = text;
   $("#tour-next").textContent = T.step === TOUR.length - 1 ? "Open full review" : "Next";
+  phoneFocus();
+}
+function phoneFocus() {  // on a phone the live page is one long column: bring the part being talked about into view
+  if (innerWidth > 760 || S.screen !== "live" || !S.loaded) return;
+  const card = $(T.on ? [".tcard", "#lv-rules", "#lv-corr"][T.step] || ".tcard" : ".livebar").closest(".card");
+  scrollTo({ top: card.getBoundingClientRect().top + scrollY - (T.on ? $("#tour").offsetHeight + 24 : 12), behavior: reduced ? "auto" : "smooth" });
 }
 function tourEvent(kind) {  // events move the tour on one step at a time, each caption up for at least 6 s
   if (!T.on) return;
@@ -2649,7 +2770,7 @@ $("#tour-next").onclick = () => {
   const e = target && S.events.slice(S.ptr).find(x => x.t === target);
   if (e) seek(Math.max(0, (e.t === "summary" ? duration() : e.clock_ms) + 10));
   T.step++; T.since = Date.now(); T.pending = Math.max(T.pending, T.step); paintTour();
-  if (T.step === 3 && S.ended && !$("#sum-scrim").classList.contains("on")) openSummary();
+  if (T.step === 3 && S.ended) fetchAudit().then(() => { if (T.on && T.step === 3 && !$("#sum-scrim").classList.contains("on")) openSummary(); });
 };
 
 /* ============================================================ keyboard */

@@ -1,6 +1,7 @@
 """Export the dashboard as a static site for GitHub Pages: no server, no API keys.
 
     python -m maryada.ui.export_static            # writes site/
+    python -m maryada.ui.export_static --pages    # only the two pages and their images
 
 Everything the replay needs is pre-computed with the same functions the server uses: the calls,
 every saved Prisma v3.0 run (re-timed, with whispers), each run's evidence-log check, the results
@@ -12,6 +13,7 @@ from __future__ import annotations
 
 import json
 import shutil
+import sys
 from pathlib import Path
 
 import lameenc
@@ -88,6 +90,13 @@ def export() -> dict:
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_bytes(_mp3(chans[:1], sr, 32))
 
+    export_pages()
+    stats["site_mb"] = round(sum(p.stat().st_size for p in SITE.rglob("*") if p.is_file() and ".git" not in p.parts) / 1e6, 1)
+    return stats
+
+
+def export_pages() -> None:
+    """The landing page, the product page and their images; the data and audio already in site/ stay as they are."""
     html = (Path(__file__).parent / "static" / "index.html").read_text(encoding="utf-8")
     meta = ('<meta name="description" content="Maryada audits every loan-recovery call against the RBI\'s conduct rules, live, on noisy '
             'phone audio in nine Indian languages. Built on Gnani Prisma v3.0 and Timbre v3.0.">\n'
@@ -100,9 +109,10 @@ def export() -> dict:
     for dest in (SITE / "images", APP / "images"):  # both pages use relative image paths
         shutil.copytree(Path(__file__).parent / "static" / "images", dest, dirs_exist_ok=True)
     (SITE / ".nojekyll").write_text("")
-    stats["site_mb"] = round(sum(p.stat().st_size for p in SITE.rglob("*") if p.is_file() and ".git" not in p.parts) / 1e6, 1)
-    return stats
 
 
 if __name__ == "__main__":
-    print(export())
+    if "--pages" in sys.argv:
+        export_pages()
+    else:
+        print(export())
