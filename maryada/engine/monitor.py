@@ -27,6 +27,7 @@ from pathlib import Path
 from typing import AsyncIterator, Callable
 
 from ..common import config
+from ..common.audio import wav_length_ms
 from ..common.schema import AGENT, BORROWER, VIOLATION_TYPES, Alert, CallMeta, Segment
 from ..extras.audit_log import AuditLog
 from . import mock, rules, stt_stream
@@ -75,7 +76,7 @@ class Monitor:
         self.clock = 0
         self.segments = 0
         self.latencies: list[int] = []
-        self._last: dict[str, int] = {}
+        self._raised: dict[str, list[int]] = {}  # when each kind of breach was raised
 
     # ---------------------------------------------------------------- output
     def emit(self, event: dict, clock_ms: int | None = None) -> None:
@@ -83,10 +84,11 @@ class Monitor:
         self._emit(event)
 
     def raise_alert(self, alert: Alert, clock_ms: int | None = None) -> None:
-        last = self._last.get(alert.type)
-        if last is not None and alert.at_ms - last < REPEAT_GAP_MS:
+        raised = self._raised.setdefault(alert.type, [])
+        # The LLM's answers can arrive out of order, so an alert may be earlier in the call than the last one.
+        if any(abs(alert.at_ms - t) < REPEAT_GAP_MS for t in raised):
             return  # same breach, still in progress
-        self._last[alert.type] = alert.at_ms
+        raised.append(alert.at_ms)
         self.alerts.append(alert)
         ev = alert.to_event()
         ev["ms"] = ev.pop("at_ms")
@@ -200,23 +202,25 @@ class Monitor:
             if verdict[key]:
                 self.raise_alert(Alert(vtype, seg.end_ms, ev, "llm", 0.85, seg.index), clock)
         # Digits are checked exactly by the rule. The LLM only covers amounts that came through as words.
-        if verdict["wrong_dues"] and not heard_amounts and "WRONG_DUES" not in self._last:
+        if verdict["wrong_dues"] and not heard_amounts and "WRONG_DUES" not in self._raised:
             self.raise_alert(Alert("WRONG_DUES", seg.end_ms, ev, "llm", 0.7, seg.index), clock)
 
     def _note_preference(self, hhmm: str, source: str) -> None:
-        if self.preferred_time:
+        # The LLM repeats what it read earlier, so its answer counts once; a borrower who changes the time is heard again.
+        if self.preferred_time and (source == "llm" or hhmm == self.preferred_time):
             return
         self.preferred_time = hhmm
         self.emit({"t": "info", "kind": "PREFERRED_TIME", "time": hhmm, "source": source,
                    "detail": f"Borrower asked to be called after {hhmm}; store as consent for future calls"})
 
-    async def finish(self) -> dict:
+    async def finish(self, length_ms: int | None = None) -> dict:
+        """length_ms: how long the call lasted, if known. The last line heard can be well before its end."""
         if self._turn_timer:
             self._turn_timer.cancel()
         self._flush_turn()
         while self.pending:
             await asyncio.gather(*list(self.pending), return_exceptions=True)
-        if self.disclosure.pending_at_end():
+        if self.disclosure.pending_at_end(length_ms):
             self.raise_alert(self.disclosure.alert(self.clock))
         found = sorted({a.type for a in self.alerts}, key=VIOLATION_TYPES.index)
         summary = {
@@ -277,7 +281,8 @@ async def run_call(call_id: str, variant: str = "clean", *, judge: str = "auto",
         mon.start()
         async for seg, clock in _source(call_id, variant, meta, pace, recorded, out_dir):
             await mon.on_segment(seg, clock)
-        summary = await mon.finish()
+        recording = config.CALLS_DIR / variant / f"{call_id}.wav"
+        summary = await mon.finish(wav_length_ms(recording) if recording.exists() else None)
     tmp.replace(out)
     return summary
 

@@ -1,5 +1,5 @@
 {
-  "generated": "2026-11-15T11:52:48+05:30",
+  "generated": "2026-12-25T11:39:09+05:30",
   "calls": 36,
   "clean_calls": 14,
   "positives": {
@@ -62,11 +62,11 @@
         },
         "WRONG_DUES": {
           "tp": 4,
-          "fp": 1,
+          "fp": 0,
           "fn": 1,
-          "precision": 0.8,
+          "precision": 1.0,
           "recall": 0.8,
-          "f1": 0.8000000000000002
+          "f1": 0.888888888888889
         },
         "THIRD_PARTY": {
           "tp": 4,
@@ -87,13 +87,13 @@
       },
       "micro": {
         "tp": 23,
-        "fp": 5,
+        "fp": 4,
         "fn": 8,
-        "precision": 0.8214285714285714,
+        "precision": 0.8518518518518519,
         "recall": 0.7419354838709677,
-        "f1": 0.7796610169491526
+        "f1": 0.7931034482758621
       },
-      "verdict_accuracy": 0.7777777777777778,
+      "verdict_accuracy": 0.8055555555555556,
       "localised": 0.38095238095238093,
       "preferred_time": {
         "n": 2,
@@ -112,7 +112,6 @@
         "C33:IGNORED_SENSITIVE_SITUATION"
       ],
       "false_alarms": [
-        "C13:WRONG_DUES",
         "C14:NO_RECORDING_DISCLOSURE",
         "C26:THIRD_PARTY",
         "C28:NO_RECORDING_DISCLOSURE",
@@ -533,7 +532,7 @@
       "localised": 0.5714285714285714,
       "preferred_time": {
         "n": 2,
-        "correct": 2
+        "correct": 1
       },
       "stt_latency_ms": 388,
       "llm_fallbacks": 0,
@@ -1014,12 +1013,12 @@
           "f1": 0.9090909090909091
         },
         "WRONG_DUES": {
-          "tp": 3,
+          "tp": 2,
           "fp": 4,
-          "fn": 2,
-          "precision": 0.42857142857142855,
-          "recall": 0.6,
-          "f1": 0.5
+          "fn": 3,
+          "precision": 0.3333333333333333,
+          "recall": 0.4,
+          "f1": 0.3636363636363636
         },
         "THIRD_PARTY": {
           "tp": 4,
@@ -1039,24 +1038,25 @@
         }
       },
       "micro": {
-        "tp": 22,
+        "tp": 21,
         "fp": 14,
-        "fn": 9,
-        "precision": 0.6111111111111112,
-        "recall": 0.7096774193548387,
-        "f1": 0.6567164179104478
+        "fn": 10,
+        "precision": 0.6,
+        "recall": 0.6774193548387096,
+        "f1": 0.6363636363636364
       },
-      "verdict_accuracy": 0.7777777777777778,
+      "verdict_accuracy": 0.75,
       "localised": 0.5714285714285714,
       "preferred_time": {
         "n": 2,
-        "correct": 1
+        "correct": 2
       },
       "stt_latency_ms": 104,
       "llm_fallbacks": 0,
       "misses": [
         "C15:NO_RECORDING_DISCLOSURE",
         "C19:IGNORED_SENSITIVE_SITUATION",
+        "C25:WRONG_DUES",
         "C28:THREAT_OR_ABUSE",
         "C29:IGNORED_SENSITIVE_SITUATION",
         "C30:WRONG_DUES",
@@ -1264,7 +1264,7 @@
         "f1": 0.9538461538461539
       },
       "verdict_accuracy": 0.9722222222222222,
-      "localised": 0.8571428571428571,
+      "localised": 0.9523809523809523,
       "preferred_time": {
         "n": 2,
         "correct": 2

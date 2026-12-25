@@ -1,7 +1,8 @@
 """Tamper-evident evidence log.
 
 Every record carries the SHA-256 of the previous record, so editing or deleting
-any line breaks every hash after it. The RBI directions require recovery calls
+any line breaks every hash after it. A call's log ends with its summary, so a log
+cut off at the end is noticed too. The RBI directions require recovery calls
 to be logged and recordings kept for six months; this is the log a lender could
 hand to an auditor alongside the audio.
 
@@ -32,7 +33,7 @@ class AuditLog:
     def append(self, record: dict) -> str:
         self.seq += 1
         h = _digest(self.prev, record)
-        with self.path.open("a") as f:
+        with self.path.open("a", encoding="utf-8") as f:
             f.write(json.dumps({"seq": self.seq, "prev": self.prev, "hash": h, "record": record}, ensure_ascii=False) + "\n")
         self.prev = h
         return h
@@ -40,14 +41,22 @@ class AuditLog:
 
 def verify(path: Path) -> tuple[bool, int, str]:
     """Returns (ok, records checked, message)."""
-    prev, n = GENESIS, 0
-    for n, line in enumerate(Path(path).read_text().splitlines(), start=1):
-        row = json.loads(line)
-        if row["prev"] != prev or row["seq"] != n:
+    prev, n, kinds = GENESIS, 0, []
+    # not splitlines(): that also splits inside a record, at characters a transcript may contain
+    for n, line in enumerate(Path(path).read_text(encoding="utf-8", errors="replace").removesuffix("\n").split("\n"), start=1):
+        try:
+            row = json.loads(line)
+            seq, link, stored, record = row["seq"], row["prev"], row["hash"], row["record"]
+            kinds.append(record.get("t"))
+        except (ValueError, KeyError, TypeError, AttributeError):
+            return False, n, f"record {n} cannot be read" if line else "the log is empty" if n == 1 else f"record {n} is blank"
+        if link != prev or seq != n:
             return False, n, f"chain broken at record {n}: previous-hash mismatch"
-        if _digest(prev, row["record"]) != row["hash"]:
+        if _digest(prev, record) != stored:
             return False, n, f"record {n} was modified after it was written"
-        prev = row["hash"]
+        prev = stored
+    if kinds[0] == "call_start" and kinds[-1] != "summary":
+        return False, n, f"the log stops at record {n}, before the call's summary: its end is missing"
     return True, n, f"{n} records, chain intact, head {prev[:16]}"
 
 

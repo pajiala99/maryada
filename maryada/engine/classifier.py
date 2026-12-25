@@ -70,7 +70,7 @@ def parse(content: str) -> dict:
         d = {}
     out = {k: d.get(k) is True for k in _KEYS}
     t = d.get("borrower_preferred_time")
-    out["borrower_preferred_time"] = t if isinstance(t, str) and re.fullmatch(r"\d{2}:\d{2}", t) else None
+    out["borrower_preferred_time"] = t if isinstance(t, str) and re.fullmatch(r"([01]\d|2[0-3]):[0-5]\d", t) else None
     out["evidence"] = str(d.get("evidence") or "")[:200]
     return out
 

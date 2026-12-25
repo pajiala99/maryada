@@ -20,6 +20,7 @@ import json
 from dataclasses import asdict
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
 from fastapi.exception_handlers import http_exception_handler
@@ -44,6 +45,28 @@ app.include_router(gateway.receiver)
 app.middleware("http")(gateway.request_ids)
 
 
+class SameSite:
+    """The dashboard has no login, so a page of another website, open in the same browser, must not be able to use it:
+    reset the data, change a policy, or start a live session on this machine's Prisma key."""
+
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send) -> None:
+        live = scope["type"] == "websocket"
+        if live or scope["type"] == "http" and scope["path"].startswith("/api/") and scope["method"] not in ("GET", "HEAD", "OPTIONS"):
+            sent = {k: v.decode("latin-1") for k, v in scope["headers"]}
+            if (origin := sent.get(b"origin")) and urlsplit(origin).netloc != sent.get(b"host"):
+                if live:
+                    return await send({"type": "websocket.close", "code": 1008, "reason": "another website"})
+                return await JSONResponse({"error": {"type": "forbidden", "message": "The dashboard takes changes only from its own pages."}},
+                                          status_code=403)(scope, receive, send)
+        await self.app(scope, receive, send)
+
+
+app.add_middleware(SameSite)
+
+
 @app.exception_handler(HTTPException)
 async def _errors(request, exc):  # the platform routes answer {"error": {...}, "request_id": ...}; /api keeps FastAPI's shape
     if request.url.path.startswith(("/v1/", "/api/platform/")):
@@ -51,8 +74,8 @@ async def _errors(request, exc):  # the platform routes answer {"error": {...}, 
     return await http_exception_handler(request, exc)
 STATIC = Path(__file__).parent / "static"
 _live_lock = asyncio.Lock()
-CALL_LEVEL = {"OUTSIDE_HOURS", "NO_RECORDING_DISCLOSURE"}
-LIVE_DIR = config.OUT_DIR / "live"  # live sessions from the dashboard; never the benchmark's files  # breaches of the whole call, not one turn
+CALL_LEVEL = {"OUTSIDE_HOURS", "NO_RECORDING_DISCLOSURE"}  # breaches of the whole call, not one turn
+LIVE_DIR = config.OUT_DIR / "live"  # live sessions from the dashboard; never the benchmark's files
 
 
 def _replays(call_id: str) -> dict[str, list[dict]]:
@@ -324,7 +347,7 @@ async def mic(ws: WebSocket, call: str) -> None:
                     pass
                 reader.cancel()
                 await asyncio.gather(reader, return_exceptions=True)
-            await mon.finish()
+            await mon.finish(clock())
         except WebSocketDisconnect:
             pass
         except Exception as e:  # noqa: BLE001

@@ -54,7 +54,7 @@ The head of collections compliance at a lender, and the QA reviewers and team le
 2. **Timeline without word timestamps.** Prisma returns one transcript per utterance with its duration. We place it on the call clock using the position of our own audio stream when the server reports the utterance closed.
 3. **Rules first, model second.** Whatever can be decided exactly is decided in code: the calling window, whether the recording notice was given, and whether a rupee figure the agent states is on the loan record. The LLM handles the three judgement calls and never overrides an exact check.
 4. **Live nudge.** When a rule is broken mid-call, Timbre v3.0 whispers the correction to the agent in their language (`<whispers>` tag).
-5. **Evidence log.** Every utterance and alert is appended to a SHA-256 hash chain, so an edited or deleted record is detectable.
+5. **Evidence log.** Every utterance and alert is appended to a SHA-256 hash chain, so an edited, deleted or cut-off record is detectable.
 
 ## The product
 
@@ -89,7 +89,7 @@ Maryada is also a service a dialer can call (`maryada/gateway.py`). Everything r
 - **Webhooks**: `alert.created`, `call.completed` and `case.updated`, signed `Maryada-Signature: t=<unix>,v1=HMAC-SHA256(secret, "<t>.<body>")`, retried after 2 and 6 seconds, each attempt logged, with Resend. A receiver inside the server checks signatures the way a lender's server would.
 - **Cases**: each flagged call becomes a case (open, in review, confirmed, dismissed) with an assignee, notes and an activity timeline; a dismissed alert is kept as a regression case; CSV export.
 - **Per-lender policy**: a lender can narrow the calling window or shorten the recording-notice grace period, never beyond 08:00-19:00; every change is versioned and recorded in the evidence log.
-- **Masking before the LLM**: names, account and borrower IDs, phone numbers and long numbers are masked before any line reaches the LLM endpoint; rupee amounts are kept. The published benchmark was judged before masking was added and is left as it was.
+- **Masking before the LLM**: names, account and borrower IDs, phone numbers and long numbers are masked before any line reaches the LLM endpoint. Names are compared by sound, so "Pooja Sharma" on the record also masks पूजा and ਪੂਜਾ; rupee amounts are kept. The published benchmark was judged before masking was added and is left as it was.
 
 ![The Connect page: the event log after the mock dialer submitted C30. Each alert.created and call.completed event shows Delivered 200; one is expanded to show its delivery attempt to the demo receiver and its JSON payload with the RBI clause and the exact words.](docs/img/developers.png)
 
@@ -122,7 +122,7 @@ The contest allows synthetic data only, which turns out to be an advantage: when
 ## Results
 
 <!-- RESULTS -->
-36 calls, 14 of them clean. Every recording streamed through Prisma v3.0 at real-time pace; both judges read the same saved transcripts. Generated 2026-11-15 11:52.
+36 calls, 14 of them clean. Every recording streamed through Prisma v3.0 at real-time pace; both judges read the same saved transcripts. Generated 2026-12-25 11:39.
 
 **Speech recognition (Prisma v3.0, 8 kHz, two channels)**
 
@@ -140,13 +140,13 @@ The contest allows synthetic data only, which turns out to be an advantage: when
 |---|---|---|---|---|---|---|
 | Clean line | LLM | 91% | 97% | 94% | 94% | 90% |
 | Clean line | Keywords | 91% | 100% | 95% | 97% | 95% |
-| 20 dB | LLM | 91% | 100% | 95% | 97% | 86% |
+| 20 dB | LLM | 91% | 100% | 95% | 97% | 95% |
 | 20 dB | Keywords | 91% | 100% | 95% | 97% | 95% |
 | 10 dB | LLM | 91% | 100% | 95% | 97% | 100% |
 | 10 dB | Keywords | 91% | 97% | 94% | 94% | 95% |
 | 5 dB | LLM | 85% | 94% | 89% | 97% | 90% |
 | 5 dB | Keywords | 88% | 90% | 89% | 92% | 86% |
-| 0 dB | Keywords | 61% | 71% | 66% | 78% | 57% |
+| 0 dB | Keywords | 60% | 68% | 64% | 75% | 57% |
 
 **Caught / planted, per rule** (`+n` = false alarms)
 
@@ -156,7 +156,7 @@ The contest allows synthetic data only, which turns out to be an advantage: when
 | 20 dB | LLM | 4/4 | 6/6 | 6/6 +2 | 5/5 +1 | 5/5 | 5/5 |
 | 10 dB | LLM | 4/4 | 6/6 | 6/6 +2 | 5/5 +1 | 5/5 | 5/5 |
 | 5 dB | LLM | 4/4 | 6/6 | 6/6 +3 | 4/5 +2 | 5/5 | 4/5 |
-| 0 dB | Keywords | 4/4 | 5/6 +9 | 5/6 | 3/5 +4 | 4/5 +1 | 1/5 |
+| 0 dB | Keywords | 4/4 | 5/6 +9 | 5/6 | 2/5 +4 | 4/5 +1 | 1/5 |
 <!-- /RESULTS -->
 
 ![How well it works: the four calls behind every mistake on clean to 10 dB lines (C10, C18, C19, C23), each with one sentence and a link to the call, above recall and precision of the LLM judge at each noise level.](docs/img/benchmark.png)
@@ -166,7 +166,7 @@ The contest allows synthetic data only, which turns out to be an advantage: when
 **Reading the numbers**
 
 - **Down to 10 dB the monitor barely notices the noise.** With the LLM judge it catches 31 of 31 planted breaches at 20 dB and at 10 dB, and gets the overall verdict right on 35 of 36 calls. Prisma almost never invents words (under 1% at every level).
-- **5 dB is where it starts to slip, 0 dB is where it breaks.** At 5 dB recall is still 94%. At 0 dB (noise as loud as the speaker) Prisma loses about 60% of the words and the keyword judge catches 71% of breaches with many false alarms. The LLM judge was not run at 0 dB: the free Groq tier allows 200,000 tokens a day and the other four conditions used them.
+- **5 dB is where it starts to slip, 0 dB is where it breaks.** At 5 dB recall is still 94%. At 0 dB (noise as loud as the speaker) Prisma loses about 60% of the words and the keyword judge catches 68% of breaches with many false alarms. The LLM judge was not run at 0 dB: the free Groq tier allows 200,000 tokens a day and the other four conditions used them.
 - **The same three false alarms repeat at every noise level, so they are not noise effects.** Two are judgement calls we would defend: posting a borrower's photo as a "defaulter" with "फिर देखना" (C18), and "I won't hang up until you pay" (C19) are both flagged as threats as well as their planted rule. The third (C10) is a recognition error: in a Punjabi call the agent says ₹25,150 and Prisma writes "5,150", so the dues check rightly says the stated figure does not match the record. A compliance tool has to surface that kind of error rather than hide it.
 - **The one clean-line miss (C23)** is the LLM letting "देखिए, वो आपका personal मामला है… payment आज ही चाहिए" through after the borrower says the sister's wedding is under way. The keyword baseline caught it. Each judge misses things the other catches; running both and showing either alert is a cheap improvement we have not made yet.
 
@@ -196,11 +196,11 @@ Same 180 recordings, same streaming settings, same keyword judge; only the speec
 
 | Line | Breaks caught v2.5 | Breaks caught v3.0 | False alarms v2.5 | False alarms v3.0 | Right verdict v2.5 | Right verdict v3.0 |
 |---|---|---|---|---|---|---|
-| Clean line | 23/31 | **31**/31 | 5 | **3** | 78% | 97% |
+| Clean line | 23/31 | **31**/31 | 4 | **3** | 81% | 97% |
 | 20 dB | 21/31 | **31**/31 | 7 | **3** | 67% | 97% |
 | 10 dB | 21/31 | **30**/31 | 7 | **3** | 92% | 94% |
 | 5 dB | **29**/31 | 28/31 | 7 | **4** | 92% | 92% |
-| 0 dB | 20/31 | **22**/31 | 16 | **14** | 75% | 78% |
+| 0 dB | 20/31 | **21**/31 | 16 | **14** | 75% | 75% |
 
 Two things to know before reading this table, both found by looking at the transcripts:
 
@@ -210,7 +210,7 @@ Two things to know before reading this table, both found by looking at the trans
 What holds regardless: on clean to moderately noisy lines v3.0 catches more and raises fewer false alarms, and its code-mixed output keeps "EMI", "record" and rupee amounts in the form the rules expect.
 <!-- /COMPARE -->
 
-## Three things the bench taught us
+## Four things the bench taught us
 
 **1. A clearly audible neighbour gets transcribed.** Our first noise model mixed other calls into the background at full clarity. Prisma did what a good recogniser should with a second clear speaker: it wrote down what they said. Whenever the main speaker paused, the neighbour's words landed in this call's transcript. At a nominal 20 dB the borrower channel's word error rate was 97%, of which 90 points were words nobody on that channel had spoken, and the monitor raised wrong-dues alerts on rupee figures quoted by an agent at the next desk. Two channels solve "who said it" between agent and borrower; they do not protect against a loud room. We rebuilt the background as distant chatter, which is what a headset actually picks up. The first run is kept in `results/crosstalk_v1.json`.
 
@@ -224,6 +224,8 @@ What holds regardless: on clean to moderately noisy lines v3.0 catches more and 
 | Keywords | 2 / 16 | 0 | 6 |
 | LLM (openai/gpt-oss-120b) | 15 / 16 | 9 | 1 |
 <!-- /PROBE -->
+
+**4. A rule can get every scripted call right and still misread ordinary speech.** The scripts use a handful of phrasings, so the exact rules never met "हमारे record के हिसाब से" (taken for a recording notice), "शाम 7 बजे के बाद call मत करना" (stored as consent to be called after 7) or "38 हज़ार 6 सौ" (read as 38,006 and flagged). In December 2026 we rewrote how the rules read wording and wrote 349 ordinary sentences to check them (`maryada/bench/sentences.py`). On the 85 of them written after the rewrite and scored once before anything else was changed, the old rules got 41 right and the new ones 77; what those misses showed is fixed too. Re-scored on every saved transcript, the LLM judge's verdict stayed the same on every call.
 
 ## Honest limits
 
@@ -247,6 +249,7 @@ cp .env.example .env            # add GNANI_API_KEY and an LLM endpoint
 .venv/bin/python -m maryada.bench.mixer          # stereo calls at 5 noise levels
 .venv/bin/python -m maryada.bench.run            # stream every call to Prisma v3.0, judge it
 .venv/bin/python -m maryada.bench.evaluate       # score the runs into results/
+.venv/bin/python -m maryada.bench.sentences      # 349 ordinary sentences against the exact rules
 
 .venv/bin/python -m maryada.engine.monitor C30 --variant snr10    # one call in the terminal
 .venv/bin/uvicorn maryada.ui.server:app --port 8770               # the site
@@ -265,7 +268,7 @@ This repo holds the code, the dashboard, the 78 labelled call scripts and the sc
 ```
 maryada/
   common/   schema.py (the contract), config.py, audio.py (G.711, SNR mixing), timbre.py
-  bench/    lines.py, script_gen.py, voice.py, mixer.py, run.py, evaluate.py
+  bench/    lines.py, script_gen.py, voice.py, mixer.py, run.py, evaluate.py, probe.py, sentences.py
   engine/   stt_stream.py, rules.py, classifier.py, redact.py, monitor.py, mock.py
   gateway.py  the /v1 API, signed webhooks, cases and per-lender policy
   extras/   nudge.py, audit_log.py

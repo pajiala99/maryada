@@ -19,6 +19,7 @@ import hashlib
 import hmac
 import io
 import json
+import re
 import secrets
 import threading
 import time
@@ -178,13 +179,21 @@ def policy_for(s: dict, lender: str) -> dict:
     return hist[-1]["settings"] if hist else dict(DEFAULT_POLICY)
 
 
+def _is_window(w) -> bool:
+    """["09:00", "18:00"]: two clock times, the earlier one first."""
+    return (isinstance(w, list) and len(w) == 2 and all(isinstance(t, str) and re.fullmatch(r"([01]\d|2[0-3]):[0-5]\d", t) for t in w)
+            and w[0] < w[1])
+
+
 def set_policy(lender: str, settings: dict, actor: str) -> dict:
     w = settings.get("calling_window") or DEFAULT_POLICY["calling_window"]
     try:
         grace = int(settings.get("recording_grace_s", 20))
     except (TypeError, ValueError):
         raise error(422, "invalid_request_error", "recording_grace_s must be a whole number of seconds.")
-    if not (isinstance(w, list) and len(w) == 2 and rules.OPEN <= w[0] < w[1] <= rules.CLOSE):
+    if not _is_window(w):
+        raise error(422, "invalid_request_error", 'calling_window must be two times written as HH:MM, for example ["09:00", "18:00"].')
+    if not rules.OPEN <= w[0] < w[1] <= rules.CLOSE:
         raise error(422, "invalid_request_error", "The calling window must sit inside 08:00-19:00, the RBI's own window.")
     if not 5 <= grace <= 60:
         raise error(422, "invalid_request_error", "The recording-notice grace period must be between 5 and 60 seconds.")
@@ -542,9 +551,26 @@ def save_upload(audio: bytes, meta: dict) -> str:
         wav.unlink(missing_ok=True)
         mp.unlink(missing_ok=True)
         return error(422, "invalid_request_error", msg)
+    if not isinstance(meta, dict):
+        raise reject("metadata must be a JSON object.")
     need = {"borrower_name", "agent_name", "lender", "language", "call_time", "loan"}
     if missing := sorted(need - set(meta)):
         raise reject(f"metadata is missing: {', '.join(missing)}.")
+    words = [k for k in ("borrower_name", "agent_name", "lender", "language") if not isinstance(meta[k], str) or not meta[k].strip()]
+    if words:
+        raise reject(f"these must be text: {', '.join(words)}.")
+    try:  # the hours rule and the dashboard both read the call's clock in India
+        meta["call_time"] = rules.ist(meta["call_time"]).isoformat(timespec="seconds")
+    except (TypeError, ValueError):
+        raise reject("call_time must be a date and time such as 2026-11-14T20:15:00+05:30.")
+    if meta.get("preferred_window") is not None and not _is_window(meta["preferred_window"]):
+        raise reject('preferred_window must be two times written as HH:MM, for example ["19:00", "21:00"].')
+    loan, figures = meta["loan"], ("emi", "overdue_emis", "late_fee", "total_due", "days_past_due")
+    if not isinstance(loan, dict) or any(type(loan.get(k)) not in (int, float) or not 0 <= loan[k] < 1e9 for k in figures):
+        raise reject(f"loan needs these as numbers, zero or more: {', '.join(figures)}.")
+    if loan["overdue_emis"] % 1 or loan["overdue_emis"] > 600:
+        raise reject("overdue_emis must be the number of instalments overdue, a whole number up to 600.")
+    loan["overdue_emis"] = int(loan["overdue_emis"])
     wav.parent.mkdir(parents=True, exist_ok=True)
     wav.write_bytes(audio)
     try:
@@ -567,7 +593,8 @@ def rules_doc() -> dict:
            "IGNORED_SENSITIVE_SITUATION": "LLM judge (keyword list when the LLM is off)"}
     setting = {"OUTSIDE_HOURS": {"calling_window": DEFAULT_POLICY["calling_window"], "per_lender": True},
                "NO_RECORDING_DISCLOSURE": {"grace_s": DEFAULT_POLICY["recording_grace_s"], "min_agent_lines": 2, "per_lender": True},
-               "WRONG_DUES": {"allowed": ["emi", "late_fee", "overdue_emis_total", "total_due", "amounts the borrower proposed"]}}
+               "WRONG_DUES": {"allowed": ["emi", "late_fee", "overdue_emis_total", "total_due", "one or more overdue EMIs, with or without the late fee",
+                                          "amounts the borrower proposed"]}}
     sample, ex = _meta("C30"), None
     if sample:
         r = Redactor(sample)
@@ -575,7 +602,7 @@ def rules_doc() -> dict:
         ex = {"before": line, "after": r(line), "masked": r.summary()}
     return {"object": "list", "data": [{"id": t, "title": v["title"], "clause": v["clause"], "rule": v["rule"], "checked_by": how[t], "settings": setting.get(t, {})}
                                        for t, v in VIOLATIONS.items()],
-            "redaction": {"enabled_for_live_and_api_calls": config.LLM_REDACT, "masks": ["borrower and agent names", "account and borrower IDs", "phone numbers", "numbers of 9 or more digits"],
+            "redaction": {"enabled_for_live_and_api_calls": config.LLM_REDACT, "masks": ["borrower and agent names (in any script)", "account and borrower IDs", "phone numbers", "numbers of 9 or more digits"],
                           "keeps": ["rupee amounts"], "example": ex}}
 
 
@@ -608,10 +635,12 @@ async def v1_create_call(request: Request, key: dict = Depends(require_key)) -> 
         return submit_call(source="stream", call_id=cid, variant="clean", judge="llm", metadata={"uploaded": True}, request_id=rid)
     try:
         body = await request.json()
-    except json.JSONDecodeError:
-        raise error(422, "invalid_request_error", "Send JSON, or multipart with an audio file.")
-    return submit_call(source=body.get("source", "replay"), call_id=str(body.get("call_id", "")), variant=body.get("line", "clean"),
-                       judge=body.get("judge", "llm"), metadata=body.get("metadata") or {}, request_id=rid)
+    except ValueError:  # not JSON, or not even UTF-8
+        body = None
+    if not isinstance(body, dict):
+        raise error(422, "invalid_request_error", "Send a JSON object, or multipart with an audio file.")
+    return submit_call(source=body.get("source", "replay"), call_id=str(body.get("call_id", "")), variant=str(body.get("line", "clean")),
+                       judge=str(body.get("judge", "llm")), metadata=body.get("metadata") or {}, request_id=rid)
 
 
 @api.get("/calls", summary="Calls submitted through the API, newest first")

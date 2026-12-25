@@ -101,5 +101,10 @@ def read_wav(path: Path) -> tuple[list[np.ndarray], int]:
     return [pcm16_to_float(data[:, i]) for i in range(nch)], sr
 
 
+def wav_length_ms(path: Path) -> int:
+    with wave.open(str(path), "rb") as w:
+        return round(1000 * w.getnframes() / w.getframerate())
+
+
 def duration_ms(x: np.ndarray, sr: int = 8000) -> int:
     return int(len(x) * 1000 / sr)

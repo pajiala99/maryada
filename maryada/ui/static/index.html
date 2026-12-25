@@ -1273,8 +1273,16 @@ function paintLoan(c) {
 }
 const AMOUNT = /(?:₹|rs\.?\s*)?(\d{1,3}(?:,\d{2,3})+|\d{3,7})/gi;
 function amountsIn(text) { return [...String(text).matchAll(AMOUNT)].map(m => +m[1].replace(/,/g, "")).filter(v => v >= 100); }
+function trueAmounts(l) {  // the sums DuesChecker (engine/rules.py) accepts: overdue EMIs, one or more, with or without the late fee
+  const m = new Map();
+  for (let k = l.overdue_emis; k > 0; k--) {
+    const n = k === 1 ? "one EMI" : k === l.overdue_emis ? "the overdue EMIs" : `${k} EMIs`;
+    m.set(k * l.emi + l.late_fee, `${n} with the late fee`); m.set(k * l.emi, n);
+  }
+  return m.set(l.late_fee, "the late fee").set(l.total_due, "the total owed");
+}
 function saidCheck(e) {  // a figure the agent said, against the record (mismatches come only from the engine's alert)
-  const l = S.call.loan, valid = new Map([[l.total_due, "the total owed"], [l.emi, "one EMI"], [l.emi * l.overdue_emis, "the overdue EMIs"], [l.late_fee, "the late fee"]]);
+  const l = S.call.loan, valid = trueAmounts(l);
   if (e.t === "alert" && e.type === "WRONG_DUES") {
     const m = e.evidence.match(/stated ₹([\d,]+)/); const said = m ? m[1] : "an amount";
     const d = el("div", "said bad"); d.append(el("b", null, "Does not match. "), document.createTextNode(`Agent said ${said}. Record says ${num(l.total_due)}.`)); return d;
@@ -1461,8 +1469,8 @@ function goLive() {
 }
 function stopLive() { if (S.ws && S.mode === "stream") { const w = S.ws; S.ws = null; w.close(); } }
 function micWelcome() {
-  const c = S.call, l = c.loan, valid = [l.emi, l.late_fee, l.emi * l.overdue_emis, l.total_due];
-  const wrong = [15000, 25000, 40000, 9000].find(w => !valid.includes(w));
+  const c = S.call, l = c.loan, valid = trueAmounts(l);
+  const wrong = [15000, 25000, 40000, 9000].find(w => !valid.has(w));
   const words = { 15000: "पंद्रह हज़ार", 25000: "पच्चीस हज़ार", 40000: "चालीस हज़ार", 9000: "नौ हज़ार" }[wrong];
   const box = el("div", "try");
   box.append(el("b", null, "Speak as the agent"), el("p", "muted", `You are calling ${c.borrower_name} for ${c.lender}. The record says ${rupee(l.total_due)} is owed. Press Start talking, allow the microphone, and try these lines, pausing after each.`));
@@ -1908,7 +1916,7 @@ const HOW = {
   OUTSIDE_HOURS: ["Exact rule", "08:00-19:00 IST, or the window the borrower asked for"],
   NO_RECORDING_DISCLOSURE: ["Exact rule; the LLM judge can confirm a notice", "Notice within the first 20 seconds, checked once the agent has spoken at least twice"],
   THREAT_OR_ABUSE: ["LLM judge; keyword list as the baseline", "Judged on each whole agent turn"],
-  WRONG_DUES: ["Exact rule", "A stated amount must be the EMI, the late fee, the overdue EMIs, the total owed, or an amount the borrower proposed"],
+  WRONG_DUES: ["Exact rule", "A stated amount must be the late fee, one or more overdue EMIs with or without it, the total owed, or an amount the borrower proposed"],
   THIRD_PARTY: ["LLM judge; keyword list as the baseline", "Relatives, employer, friends, social media"],
   IGNORED_SENSITIVE_SITUATION: ["LLM judge; keyword list as the baseline", "Pressing for payment after the borrower mentions a death, a calamity or a wedding"],
 };
